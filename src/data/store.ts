@@ -42,9 +42,8 @@ function normalizeSettings(settings: Partial<SiteSettings> | null | undefined): 
 }
 
 /**
- * Merge saved ad config over the built-in (empty, disabled) slots.
- * Terra News 24 ships with NO ad codes: codes only ever come from the
- * admin panel after the owner pastes this site's own network codes.
+ * Merge saved ad config over the built-in slots (which carry Terra News
+ * 24's own Adsterra codes). Saved codes from the admin panel win.
  */
 function sanitizeAds(loaded: Partial<AdsterraAdsConfig> | null | undefined): AdsterraAdsConfig {
   const defaults = INITIAL_SITE_DATA.ads;
@@ -53,6 +52,15 @@ function sanitizeAds(loaded: Partial<AdsterraAdsConfig> | null | undefined): Ads
   for (const key of Object.keys(defaults) as (keyof AdsterraAdsConfig)[]) {
     const def: any = (defaults as any)[key];
     out[key] = { ...def, ...(raw[key] || {}) };
+    // A saved slot with no code (fresh-install row) must not blank out the
+    // built-in Terra codes; a saved non-empty code always wins, and a slot
+    // disabled in admin while keeping its code stays disabled.
+    if (def?.code && !out[key]?.code) {
+      out[key] = { ...out[key], code: def.code, enabled: def.enabled };
+    }
+    if (key === 'smartlink' && def?.url && !out[key]?.url) {
+      out[key] = { ...out[key], url: def.url, enabled: def.enabled };
+    }
   }
   return out as AdsterraAdsConfig;
 }
