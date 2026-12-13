@@ -330,7 +330,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
       {isCustomCode && (
         <div className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 shadow-xs">
           <div className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 text-center mb-1">
-            — {lang === 'bn' ? 'বিজ্ঞাপন নেটওয়ার্ক' : 'Sponsored Network'} —
+            — {lang === 'bn' ? 'বিজ্ঞাপন' : 'Advertisement'} —
           </div>
           {hasExecutableAdCode(slot.code) ? (
             <AdScriptRunner
