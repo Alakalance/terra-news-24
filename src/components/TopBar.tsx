@@ -23,18 +23,27 @@ export const TopBar: React.FC<TopBarProps> = ({
     return () => clearInterval(timer);
   }, []);
 
+  // Default: the viewer's own local time, wherever they are reading from.
+  const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Dhaka';
   const dateStr = now.toLocaleDateString('en-US', {
+    timeZone: localTimeZone,
     weekday: 'long',
     month: 'long',
     day: 'numeric',
     year: 'numeric'
   });
   const timeStr = now.toLocaleTimeString('en-US', {
+    timeZone: localTimeZone,
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: true
   });
+  const tzCity = (localTimeZone.split('/').pop() || localTimeZone).replace(/_/g, ' ');
+  const tzAbbr =
+    new Intl.DateTimeFormat('en-US', { timeZone: localTimeZone, timeZoneName: 'short' })
+      .formatToParts(now)
+      .find((p) => p.type === 'timeZoneName')?.value || '';
 
   void settings;
 
@@ -52,6 +61,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span className="font-semibold text-white whitespace-nowrap">{dateStr}</span>
           <span className="text-slate-600 hidden sm:inline">|</span>
           <span className="font-semibold tabular-nums whitespace-nowrap">{timeStr}</span>
+          <span className="text-slate-400 whitespace-nowrap" title={`Showing your local time (${localTimeZone})`}>
+            {tzCity} time{tzAbbr ? ` (${tzAbbr})` : ''}
+          </span>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 whitespace-nowrap ml-auto">

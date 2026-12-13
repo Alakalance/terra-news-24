@@ -160,7 +160,16 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             <div className="flex items-center gap-4 flex-wrap text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                {new Date(post.published_at).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US')}
+                {new Date(post.published_at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', {
+                  // Published time shown in the reader's own local timezone
+                  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  timeZoneName: 'short'
+                })}
               </span>
               <span className="flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-slate-400" />
