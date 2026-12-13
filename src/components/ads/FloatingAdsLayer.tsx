@@ -42,7 +42,7 @@ export const FloatingAdsLayer: React.FC<FloatingAdsLayerProps> = ({
         >
           <div className="relative bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 shadow-lg">
             <div className="flex items-center justify-between px-1 pb-1 mb-1 border-b border-slate-100 dark:border-slate-800 text-[9px] font-bold text-slate-400">
-              <span>{lang === 'bn' ? 'বাম সাইডবার অ্যাড' : 'LEFT AD'}</span>
+              <span>{lang === 'bn' ? 'বিজ্ঞাপন' : 'ADVERTISEMENT'}</span>
               <button
                 type="button"
                 onClick={() => setLeftRailDismissed(true)}
@@ -73,7 +73,7 @@ export const FloatingAdsLayer: React.FC<FloatingAdsLayerProps> = ({
         >
           <div className="relative bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 shadow-lg">
             <div className="flex items-center justify-between px-1 pb-1 mb-1 border-b border-slate-100 dark:border-slate-800 text-[9px] font-bold text-slate-400">
-              <span>{lang === 'bn' ? 'ডান সাইডবার অ্যাড' : 'RIGHT AD'}</span>
+              <span>{lang === 'bn' ? 'বিজ্ঞাপন' : 'ADVERTISEMENT'}</span>
               <button
                 type="button"
                 onClick={() => setRightRailDismissed(true)}
@@ -137,7 +137,7 @@ export const FloatingAdsLayer: React.FC<FloatingAdsLayerProps> = ({
           className="fixed bottom-2 right-3 z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/85 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold shadow-md cursor-pointer transition"
         >
           <ChevronUp className="w-3 h-3 text-sky-400" />
-          <span>'Advertisement'</span>
+          <span>Advertisement</span>
         </button>
       )}
 

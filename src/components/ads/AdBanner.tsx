@@ -5,7 +5,21 @@ import { AdsterraAdSlot, GoogleAdSenseGlobalConfig, Language } from '../../types
 export const hasExecutableAdCode = (raw?: string): boolean => {
   if (!raw) return false;
   const withoutComments = raw.replace(/<!--[\s\S]*?-->/g, '').trim();
-  return withoutComments.length > 0;
+  // Require real markup (script/div/ins/iframe...). Plain pasted labels such
+  // as "Popunder:" or "Banner code" must never render as visible page text.
+  return /<[a-z][\s\S]*>/i.test(withoutComments);
+};
+
+/**
+ * Strip stray text outside tags (e.g. a "Popunder:" label pasted along with
+ * the code) so only the ad markup itself can ever reach the page.
+ */
+export const stripStrayAdText = (raw: string): string => {
+  const noComments = raw.replace(/<!--[\s\S]*?-->/g, '');
+  const firstTag = noComments.indexOf('<');
+  const lastTagEnd = noComments.lastIndexOf('>');
+  if (firstTag === -1 || lastTagEnd === -1) return '';
+  return noComments.slice(firstTag, lastTagEnd + 1);
 };
 
 interface AdScriptRunnerProps {
@@ -28,9 +42,11 @@ export const AdScriptRunner: React.FC<AdScriptRunnerProps> = ({ htmlCode, classN
 
     try {
       const temp = document.createElement('div');
-      temp.innerHTML = htmlCode;
+      temp.innerHTML = stripStrayAdText(htmlCode);
 
       const appendNode = (node: ChildNode) => {
+        // Drop bare text nodes: pasted labels like "Popunder:" must not show.
+        if (node.nodeType !== 1) return;
         if (node.nodeName === 'SCRIPT') {
           const orig = node as HTMLScriptElement;
           const script = document.createElement('script');
@@ -72,7 +88,7 @@ export const AdIframeRunner: React.FC<{ htmlCode: string; format?: string }> = (
   const srcDoc =
     '<!doctype html><html><head><meta charset="utf-8">' +
     '<style>html,body{margin:0;padding:0;overflow:hidden}body{display:flex;justify-content:center}</style>' +
-    `</head><body>${htmlCode}</body></html>`;
+    `</head><body>${stripStrayAdText(htmlCode)}</body></html>`;
   return (
     <iframe
       title="Advertisement"
@@ -151,6 +167,15 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
   // If slot is explicitly disabled or not provided, return nothing
   if (!slot || !slot.enabled) {
+    return null;
+  }
+
+  // Enabled but empty Adsterra/custom slot: show nothing at all rather than
+  // a placeholder box with admin instructions on the public page.
+  if (
+    (isAdsterra && !hasExecutableAdCode(slot.code) && !slot.adsterra_direct_link) ||
+    (isCustomCode && !hasExecutableAdCode(slot.code))
+  ) {
     return null;
   }
 
@@ -264,7 +289,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
         <div className="w-full bg-slate-50 dark:bg-slate-900 border border-purple-200/80 dark:border-purple-800/60 rounded-xl p-2 sm:p-2.5 shadow-xs">
           <div className="flex items-center justify-between text-[10px] uppercase font-bold text-purple-600 dark:text-purple-400 mb-1 px-1">
             <span className="text-slate-400 dark:text-slate-500">
-              'ADVERTISEMENT'
+              ADVERTISEMENT
             </span>
           </div>
 
@@ -291,28 +316,13 @@ export const AdBanner: React.FC<AdBannerProps> = ({
                     {slot.local_sponsor?.title || (lang === 'bn' ? 'বিশেষ স্পন্সর অফার দেখুন' : 'Sponsored Partner Offer')}
                   </div>
                   <div className="text-[10px] text-purple-100 truncate">
-                    {placementName || (lang === 'bn' ? 'স্পন্সর অফার' : 'Sponsored Offer')}
+                    {lang === 'bn' ? 'স্পন্সর অফার' : 'Sponsored Offer'}
                   </div>
                 </div>
               </div>
               <ExternalLink className="w-4 h-4 shrink-0 text-amber-200" />
             </a>
-          ) : (
-            <div
-              className={`px-3 text-center rounded-lg border border-dashed border-purple-300 dark:border-purple-700/70 text-xs text-slate-500 dark:text-slate-400 ${
-                size === 'skyscraper' ? 'py-16' : size === 'sticky_bottom' ? 'py-2' : 'py-4'
-              }`}
-            >
-              <span className="font-semibold block text-purple-700 dark:text-purple-300">
-                {lang === 'bn' ? 'বিজ্ঞাপন' : 'Advertisement'}
-              </span>
-              <span className="text-[11px] mt-0.5 block">
-                {lang === 'bn'
-                  ? 'অ্যাডমিন প্যানেল থেকে বিজ্ঞাপনের স্ক্রিপ্ট বা লিংক দিন'
-                  : 'Paste your ad script or link in Admin Panel'}
-              </span>
-            </div>
-          )}
+          ) : null}
         </div>
       )}
 
