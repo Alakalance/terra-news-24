@@ -70,6 +70,45 @@ interface CustomDeadlineConfig {
 }
 
 const DEADLINE_STORAGE_KEY = 'terranews24_dashboard_deadline';
+const TZ_STORAGE_KEY = 'terranews24_dashboard_timezone';
+
+// Dashboard clock timezone variants: viewer's own place by default (auto),
+// or fixed Bangladesh / US (New York) time, whichever the admin prefers.
+type TzMode = 'auto' | 'Asia/Dhaka' | 'America/New_York';
+
+function getZonedParts(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    hourCycle: 'h23'
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || '';
+  const weekdayIndex = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+  return {
+    hour: Number(get('hour')) % 24,
+    minute: Number(get('minute')),
+    second: Number(get('second')),
+    day: Number(get('day')),
+    month: Number(get('month')),
+    year: Number(get('year')),
+    weekdayIndex: weekdayIndex < 0 ? 0 : weekdayIndex
+  };
+}
+
+function formatZonedTime(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).format(date);
+}
 const DEFAULT_DEADLINE_BN = 'Today\'s edition closing';
 
 const CATEGORY_BAR_GRADIENTS = [
@@ -278,27 +317,59 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     setIsEditingDeadline(false);
   };
 
-  // Live clock + date + last published (replaces the old hourly-bulletin countdown)
+  // Dashboard timezone preference: auto = wherever the viewer is (default),
+  // or fixed Bangladesh / US time. Saved per browser so the choice sticks.
+  const [tzMode, setTzMode] = useState<TzMode>(() => {
+    try {
+      const saved = localStorage.getItem(TZ_STORAGE_KEY);
+      if (saved === 'Asia/Dhaka' || saved === 'America/New_York' || saved === 'auto') return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return 'auto';
+  });
+  const handleTzMode = (mode: TzMode) => {
+    setTzMode(mode);
+    try {
+      localStorage.setItem(TZ_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+  const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Dhaka';
+  const activeTimeZone = tzMode === 'auto' ? localTimeZone : tzMode;
+  const tzLabel =
+    tzMode === 'Asia/Dhaka'
+      ? 'Bangladesh time'
+      : tzMode === 'America/New_York'
+        ? 'US time (New York)'
+        : `Local time (${localTimeZone.replace(/_/g, ' ')})`;
+
+  // Live clock + date + last published, in the selected timezone variant
   const now = new Date(nowMs);
+  const zoned = getZonedParts(now, activeTimeZone);
   const pad2 = (n: number) => fmt(String(n).padStart(2, '0'));
-  const time24 = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-  const hour12 = now.getHours() % 12 || 12;
-  const time12 = `${pad2(hour12)}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} ${
-    now.getHours() < 12 ? 'AM' : 'PM'
+  const time24 = `${pad2(zoned.hour)}:${pad2(zoned.minute)}:${pad2(zoned.second)}`;
+  const hour12 = zoned.hour % 12 || 12;
+  const time12 = `${pad2(hour12)}:${pad2(zoned.minute)}:${pad2(zoned.second)} ${
+    zoned.hour < 12 ? 'AM' : 'PM'
   }`;
   const dateLine = isBn
-    ? `${WEEKDAYS_BN[now.getDay()]}, ${fmt(now.getDate())} ${MONTHS_BN[now.getMonth()]} ${fmt(
-        now.getFullYear()
+    ? `${WEEKDAYS_BN[zoned.weekdayIndex]}, ${fmt(zoned.day)} ${MONTHS_BN[zoned.month - 1]} ${fmt(
+        zoned.year
       )}`
     : now.toLocaleDateString('en-GB', {
+        timeZone: activeTimeZone,
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       });
-  const secondAngle = now.getSeconds() * 6;
-  const minuteAngle = now.getMinutes() * 6 + now.getSeconds() * 0.1;
-  const hourAngle = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
+  const secondAngle = zoned.second * 6;
+  const minuteAngle = zoned.minute * 6 + zoned.second * 0.1;
+  const hourAngle = (zoned.hour % 12) * 30 + zoned.minute * 0.5;
+  const bdTimeNow = formatZonedTime(now, 'Asia/Dhaka');
+  const usTimeNow = formatZonedTime(now, 'America/New_York');
   const lastPublished = useMemo(() => {
     return (
       [...publishedPosts].sort(
@@ -868,6 +939,34 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Clock card: live analog + digital clock (24h & 12h), date, UTC, last published */}
         <div className="relative overflow-hidden bg-slate-900/60 backdrop-blur-xl border border-white/[0.08] hover:border-sky-400/30 rounded-2xl p-4 transition-all duration-200">
+          {/* Timezone variant switch: Local (auto) / Bangladesh / US */}
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+              Dashboard time
+            </span>
+            <div className="flex rounded-lg overflow-hidden border border-white/10 text-[11px] font-semibold">
+              {(
+                [
+                  { mode: 'auto' as TzMode, label: 'Local' },
+                  { mode: 'Asia/Dhaka' as TzMode, label: 'Bangladesh' },
+                  { mode: 'America/New_York' as TzMode, label: 'US' }
+                ]
+              ).map((opt) => (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  onClick={() => handleTzMode(opt.mode)}
+                  className={`px-2.5 py-1 transition-colors ${
+                    tzMode === opt.mode
+                      ? 'bg-sky-500 text-white'
+                      : 'bg-white/[0.04] text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex items-center gap-3">
             {/* Analog clock */}
             <div className="relative shrink-0 rounded-full shadow-[0_0_24px_rgba(56,189,248,0.25)]">
@@ -915,16 +1014,18 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               </div>
               <div className="text-xs text-sky-300 font-semibold mt-1.5 tabular-nums">{time12}</div>
               <div className="text-[11px] text-slate-400 mt-1 truncate">{dateLine}</div>
+              <div className="text-[10px] text-slate-500 mt-0.5 truncate">{tzLabel}</div>
             </div>
-            {/* UTC reference time for the international desk */}
-            <div className="shrink-0 text-right">
-              <div className="flex items-center justify-end gap-1.5 text-sky-300">
-                <Globe className="w-5 h-5" />
-                <span className="font-mono text-lg font-bold tabular-nums">
-                  {now.toISOString().slice(11, 16)}
-                </span>
+            {/* Bangladesh + US reference times, always both visible */}
+            <div className="shrink-0 text-right space-y-1.5">
+              <div className={tzMode === 'Asia/Dhaka' ? 'text-sky-300' : 'text-slate-300'}>
+                <div className="font-mono text-base font-bold tabular-nums leading-none">{bdTimeNow}</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">Bangladesh (Dhaka)</div>
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">UTC · World Desk</div>
+              <div className={tzMode === 'America/New_York' ? 'text-sky-300' : 'text-slate-300'}>
+                <div className="font-mono text-base font-bold tabular-nums leading-none">{usTimeNow}</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">US (New York)</div>
+              </div>
             </div>
           </div>
           {/* Last published */}
