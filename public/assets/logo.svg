@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 96" fill="none" role="img" aria-label="Terra News 24">
+  <circle cx="48" cy="48" r="36" stroke="#E11D2E" stroke-width="5"/>
+  <ellipse cx="48" cy="48" rx="17" ry="36" stroke="#FFFFFF" stroke-width="3.5"/>
+  <line x1="12" y1="48" x2="84" y2="48" stroke="#FFFFFF" stroke-width="3.5"/>
+  <path d="M19 28 Q48 40 77 28" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+  <path d="M19 68 Q48 56 77 68" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+  <text x="102" y="50" font-family="Archivo, Arial, sans-serif" font-weight="900" font-size="42" letter-spacing="0.5" fill="#FFFFFF">TERRA<tspan fill="#E11D2E"> NEWS</tspan><tspan fill="#FFFFFF"> 24</tspan></text>
+  <text x="104" y="76" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="14" letter-spacing="3.2" fill="#94A3B8">WORLD • AI • TECH • GAMING</text>
+</svg>

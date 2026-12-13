@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function() {
+        try {
+          var originalFetch = window.fetch ? window.fetch.bind(window) : null;
+          var currentFetch = originalFetch;
+          Object.defineProperty(window, 'fetch', {
+            configurable: true,
+            enumerable: true,
+            get: function() { return currentFetch; },
+            set: function(val) { currentFetch = val; }
+          });
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function() {
+        try {
+          var savedTheme = localStorage.getItem('terranews24_theme');
+          var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var activeTheme = (savedTheme === 'dark' || savedTheme === 'light') ? savedTheme : (systemPrefersDark ? 'dark' : 'light');
+          if (activeTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terra News 24 — World • AI • Technology • Gaming</title>
+    <meta name="description" content="Terra News 24 is an English-language international news portal covering world affairs, artificial intelligence, technology, gaming and the biggest viral US stories — updated around the clock." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://terranews24.pages.dev/" />
+    <meta property="og:site_name" content="Terra News 24" />
+    <meta property="og:title" content="Terra News 24 — World • AI • Technology • Gaming" />
+    <meta property="og:description" content="International news, AI, technology and gaming — the stories the world is talking about, updated 24/7." />
+    <meta property="og:image" content="/assets/og-default.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Terra News 24" />
+    <meta name="twitter:description" content="World • AI • Technology • Gaming" />
+    <meta name="twitter:image" content="/assets/og-default.svg" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

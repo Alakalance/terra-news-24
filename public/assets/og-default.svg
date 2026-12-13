@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B1220"/>
+  <rect y="600" width="1200" height="30" fill="#E11D2E"/>
+  <circle cx="220" cy="290" r="130" stroke="#E11D2E" stroke-width="14"/>
+  <ellipse cx="220" cy="290" rx="60" ry="130" stroke="#FFFFFF" stroke-width="9"/>
+  <line x1="90" y1="290" x2="350" y2="290" stroke="#FFFFFF" stroke-width="9"/>
+  <path d="M112 205 Q220 250 328 205" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+  <path d="M112 375 Q220 330 328 375" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+  <text x="410" y="300" font-family="Archivo, Arial, sans-serif" font-weight="900" font-size="104" fill="#FFFFFF">TERRA<tspan fill="#E11D2E"> NEWS</tspan> 24</text>
+  <text x="414" y="372" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="38" letter-spacing="8" fill="#94A3B8">WORLD • AI • TECHNOLOGY • GAMING</text>
+</svg>

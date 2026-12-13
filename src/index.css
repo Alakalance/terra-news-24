@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Archivo', 'Inter', system-ui, sans-serif;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee { display: inline-flex; width: max-content; animation: marquee 20s linear infinite; }
+.animate-marquee-medium { display: inline-flex; width: max-content; animation: marquee 15s linear infinite; }
+.animate-marquee-fast { display: inline-flex; width: max-content; animation: marquee 13s linear infinite; }
+.animate-marquee-slow { display: inline-flex; width: max-content; animation: marquee 28s linear infinite; }
+.animate-marquee:hover, .animate-marquee-fast:hover, .animate-marquee-slow:hover { animation-play-state: paused; }
+
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Clean international-news background: plain white / near-black.
+   Deliberately no warm washes or dot texture (that is Elaka Lens's look). */
+.site-bg { background-color: #ffffff; }
+.dark .site-bg { background-color: #020617; }
